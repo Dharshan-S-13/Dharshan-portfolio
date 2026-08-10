@@ -8,9 +8,7 @@ import ai_helper
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 
-# Ensure database is initialized before serving requests
-with app.app_context():
-    database.init_db()
+# Supabase manages its own schema — no local init_db() needed.
 
 @app.route("/")
 def index():
@@ -46,7 +44,7 @@ def analyze_code():
                 line_number=analysis_result["line_number"]
             )
             
-            # Save error submission to history
+            # Save error submission to Supabase
             submission_id = database.add_submission(
                 code=code,
                 language=language,
@@ -57,6 +55,13 @@ def analyze_code():
                 explanation=ai_data["explanation"],
                 corrected_code=ai_data["corrected_code"],
                 is_solved=0
+            )
+
+            # Track learning progress per topic
+            database.upsert_learning_progress(
+                topic=ai_data["concept_tag"],
+                error_delta=1,
+                solved_delta=0
             )
             
             return jsonify({
@@ -71,7 +76,7 @@ def analyze_code():
             })
             
         else:
-            # 4. Successful compilation & execution
+            # 4. Successful compilation & execution — save to Supabase
             submission_id = database.add_submission(
                 code=code,
                 language=language,
@@ -81,7 +86,14 @@ def analyze_code():
                 concept_tag=None,
                 explanation=None,
                 corrected_code=None,
-                is_solved=1 # Solved (or no errors)
+                is_solved=1
+            )
+
+            # Track overall success in learning progress
+            database.upsert_learning_progress(
+                topic="General",
+                error_delta=0,
+                solved_delta=1
             )
             return jsonify({
                 "status": "success",
