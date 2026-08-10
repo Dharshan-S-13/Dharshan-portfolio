@@ -450,6 +450,30 @@ body {
     line-height: 1.6;
 }
 
+/* Program Output Card Styling */
+.output-card .card-header {
+    border-left: 4px solid var(--accent-blue);
+}
+
+.output-card .card-header h3 i {
+    color: var(--accent-blue) !important;
+}
+
+.output-card pre {
+    background-color: #0b0f19;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+}
+
+.output-card code {
+    font-family: 'Fira Code', monospace;
+    font-size: 14px;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+}
+
 /* Chat Integration */
 .chat-card {
     min-height: 300px;
