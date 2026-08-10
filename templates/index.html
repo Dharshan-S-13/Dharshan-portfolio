@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Explainer & Learning Assistant</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>EduCode AI</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="active" id="nav-editor-btn"><i class="fa-solid fa-code"></i> Code Editor</a>
+                <a href="#" id="nav-dashboard-btn"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="#" id="nav-history-btn"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="user-badge"><i class="fa-solid fa-user-graduate"></i> Student Profile</span>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="app-header">
+                <h1>AI Code Error Explainer & Learning Assistant</h1>
+                <div class="header-actions">
+                    <label for="language-select"><i class="fa-solid fa-language"></i> Language:</label>
+                    <select id="language-select" class="language-dropdown">
+                        <option value="python" selected>Python 3</option>
+                        <option value="cpp" disabled>C++ (Coming Soon)</option>
+                        <option value="java" disabled>Java (Coming Soon)</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- WORKSPACE SECTIONS -->
+            <div class="workspace-grid" id="editor-workspace">
+                
+                <!-- LEFT COLUMN: Editor & Run -->
+                <div class="left-pane">
+                    <div class="card editor-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-terminal"></i> Source Code</h3>
+                            <button id="clear-code-btn" class="btn btn-secondary btn-sm"><i class="fa-solid fa-trash-can"></i> Clear</button>
+                        </div>
+                        <div class="editor-container">
+                            <textarea id="code-editor" placeholder="# Type or paste your Python code here...&#10;def greet(name):&#10;print(&quot;Hello, &quot; + name)  # Oops, indentation error!&#10;&#10;greet(&quot;Alice&quot;)" spellcheck="false"></textarea>
+                        </div>
+                        <div class="editor-actions">
+                            <button id="analyze-btn" class="btn btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Analyze & Debug</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Results, AI Explanation & Corrected Code -->
+                <div class="right-pane">
+                    
+                    <!-- Welcome / Idle Panel -->
+                    <div class="card idle-card" id="idle-panel">
+                        <div class="idle-content">
+                            <div class="pulse-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                            <h2>Ready to Analyze</h2>
+                            <p>Write your code in the editor on the left and click <strong>Analyze & Debug</strong> to check for errors and get instant AI explanations.</p>
+                        </div>
+                    </div>
+
+                    <!-- Loader Panel -->
+                    <div class="card loader-card hidden" id="loader-panel">
+                        <div class="loader-content">
+                            <div class="spinner"></div>
+                            <h3>Analyzing your code...</h3>
+                            <p>Checking syntax, running safety tests, and generating concept explanations.</p>
+                        </div>
+                    </div>
+
+                    <!-- Error Alert & Details -->
+                    <div class="card error-details-card hidden" id="error-details-panel">
+                        <div class="card-header error-header">
+                            <h3><i class="fa-solid fa-circle-exclamation"></i> Error Detected</h3>
+                            <span class="error-badge" id="error-badge-type">SyntaxError</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="original-error">
+                                <p><strong>Original Message:</strong> <code id="error-msg-text">IndentationError: expected an indented block</code></p>
+                                <p><strong>Location:</strong> Line <span id="error-line-num">3</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Explanation -->
+                    <div class="card explanation-card hidden" id="ai-explanation-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-brain"></i> Beginner-Friendly Explanation</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="explanation-text" id="explanation-content">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Corrected Code Panel -->
+                    <div class="card corrected-card hidden" id="corrected-code-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-circle-check"></i> Corrected Code</h3>
+                            <button id="apply-code-btn" class="btn btn-secondary btn-sm"><i class="fa-solid fa-copy"></i> Apply Fix</button>
+                        </div>
+                        <div class="card-body">
+                            <pre><code id="corrected-code-block" class="language-python"># Corrected code goes here</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Concept & Recommendation Panel -->
+                    <div class="card concept-card hidden" id="concept-recommendation-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-book-open-reader"></i> Recommended Concept to Study</h3>
+                        </div>
+                        <div class="card-body">
+                            <h4 id="concept-title">Python Indentation</h4>
+                            <p id="concept-description">Indentation is syntactically significant in Python. It's used to define code blocks (functions, loops, conditionals) instead of curly braces.</p>
+                        </div>
+                    </div>
+
+                    <!-- Follow-up AI Chat Panel -->
+                    <div class="card chat-card hidden" id="ai-chat-panel">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-comments"></i> Ask EduCode AI</h3>
+                        </div>
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chat-messages-box">
+                                <div class="message system-message">
+                                    I can explain this bug further. Ask me anything about this error!
+                                </div>
+                            </div>
+                            <div class="chat-input-area">
+                                <input type="text" id="chat-input-field" placeholder="Ask a follow-up question (e.g. 'Why is indenting necessary?')...">
+                                <button id="chat-send-btn" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- DASHBOARD VIEW (Hidden initially) -->
+            <div class="dashboard-view hidden" id="dashboard-view">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fa-solid fa-calculator text-blue"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-total-submissions">0</span>
+                            <span class="stat-label">Total Submissions</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-solid fa-bug text-red"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-total-errors">0</span>
+                            <span class="stat-label">Errors Detected</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-solid fa-triangle-exclamation text-yellow"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-common-error">-</span>
+                            <span class="stat-label">Most Common Error</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-solid fa-graduation-cap text-green"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-solved-count">0</span>
+                            <span class="stat-label">Errors Solved</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-details">
+                    <div class="card weaknesses-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-chart-pie"></i> Concept Performance</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="description-text">Here is a list of concepts you have struggled with, ranked by error frequency.</p>
+                            <ul class="weakness-list" id="weakness-list-container">
+                                <li class="empty-state">No error history recorded yet. Add some code in the editor to populate data.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card recommendations-list-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-lightbulb"></i> Personalized Practice Recommendations</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul class="recommendation-list" id="recommendations-container">
+                                <li class="empty-state">No recommendation data yet.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HISTORY VIEW (Hidden initially) -->
+            <div class="history-view hidden" id="history-view">
+                <div class="card history-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Analysis History</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Language</th>
+                                        <th>Error Type</th>
+                                        <th>Concept Tag</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-table-body">
+                                    <tr>
+                                        <td colspan="6" class="text-center">No submissions recorded.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</body>
+</html>
