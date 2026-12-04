@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>Bugwise — AI Python Debugger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/debugger.css') }}">
+  <script src="{{ url_for('static', filename='js/debugger.js') }}" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Bugwise home"><span class="brand-mark">{ }</span><span>bugwise<span class="brand-dot">.</span></span></a>
+      <span class="top-note"><span class="status-dot"></span> AI Python debugger</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">WRITE · RUN · UNDERSTAND</p>
+      <h1>Make bugs <span>make sense.</span></h1>
+      <p class="subtitle">Run your Python code, see what went wrong, and get clear feedback that helps you learn.</p>
+    </section>
+
+    <section class="workspace" aria-label="Python code debugger">
+      <div class="editor-card">
+        <div class="editor-bar">
+          <div class="file-label"><span class="python-icon">Py</span><span>main.py</span><span class="unsaved" id="unsaved-indicator">UNSAVED</span></div>
+          <button type="button" class="text-button" id="clear-button">Clear</button>
+        </div>
+        <label class="sr-only" for="code-editor">Python source code</label>
+        <textarea id="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editor-hint" placeholder="# Write or paste Python here\ndef greet(name):\n    return f'Hello, {name}!'\n\nprint(greet('world'))">def greet(name):
+    return f"Hello, {name}!"
+
+print(greet("world"))</textarea>
+        <div class="editor-footer">
+          <span id="editor-hint">Python 3 <span class="separator">·</span> Keep code under 20,000 characters</span>
+          <button type="button" class="run-button" id="run-button"><span class="play-icon">▶</span><span>Analyze &amp; run</span><kbd>Ctrl ↵</kbd></button>
+        </div>
+      </div>
+
+      <section class="results" aria-live="polite" aria-label="Debugger results">
+        <div class="empty-state" id="empty-state"><span class="empty-icon">⌁</span><h2>Ready when you are</h2><p>Run your code to see output, debug errors, and get AI-powered feedback.</p><div class="feature-pills"><span>Syntax checks</span><span>Runtime errors</span><span>Learning tips</span></div></div>
+        <div class="loading-state hidden" id="loading-state"><span class="loader"></span><p>Running your code and preparing feedback…</p></div>
+        <div class="error-card hidden" id="error-card">
+          <div class="result-heading"><span class="error-icon">!</span><div><p class="result-kicker">DEBUGGER FOUND AN ISSUE</p><h2 id="error-title">Error</h2></div></div>
+          <p class="error-message" id="error-message"></p><p class="location hidden" id="error-location"></p>
+        </div>
+        <div class="feedback-card hidden" id="explanation-card"><div class="section-heading"><span class="heading-icon">✳</span><div><p class="result-kicker">YOUR AI TUTOR</p><h2>What happened?</h2></div></div><div class="prose" id="explanation"></div><div class="topic" id="concept-tag"></div></div>
+        <div class="code-card hidden" id="fix-card"><div class="section-heading"><div><p class="result-kicker">SUGGESTED FIX</p><h2>Try this version</h2></div><button type="button" class="text-button" id="apply-fix">Use this code</button></div><pre><code id="fixed-code"></code></pre></div>
+        <div class="output-card hidden" id="output-card"><div class="section-heading"><div><p class="result-kicker">PROGRAM OUTPUT</p><h2 id="output-title">It runs!</h2></div><span class="success-badge">✓ SUCCESS</span></div><pre><code id="program-output"></code></pre></div>
+        <div class="feedback-card hidden" id="review-card"><div class="section-heading"><span class="heading-icon">✳</span><div><p class="result-kicker">AI CODE REVIEW</p><h2>Keep getting better</h2></div></div><div class="prose" id="review-feedback"></div></div>
+        <div class="chat-card hidden" id="chat-card"><div class="section-heading"><div><p class="result-kicker">GO ONE STEP FURTHER</p><h2>Ask a follow-up</h2></div></div><div class="chat-log" id="chat-log"><p class="chat-hint">Ask why the error happened or request another example.</p></div><form id="chat-form" class="chat-form"><label class="sr-only" for="chat-input">Ask your AI tutor</label><input id="chat-input" maxlength="2000" placeholder="Ask your AI tutor…" required><button type="submit" aria-label="Send question">↑</button></form></div>
+        <div class="notice hidden" id="notice" role="alert"></div>
+      </section>
+    </section>
+    <footer><span>Learn the why, not just the fix.</span><span>Python only · Your code is analyzed on this server</span></footer>
+  </main>
+</body>
+</html>
